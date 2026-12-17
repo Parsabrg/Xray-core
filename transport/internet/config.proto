@@ -149,6 +149,10 @@ message SocketConfig {
   HappyEyeballsConfig happy_eyeballs = 22;
 
   repeated string trusted_x_forwarded_for = 23;
+
+  // DialMode: "Decoy222.[strict.][<method>.]<drop>.<name>" sends a decoy TLS
+  // ClientHello ahead of the real one, see package decoy. Empty: none.
+  string dial_mode = 24;
 }
 
 message HappyEyeballsConfig {
