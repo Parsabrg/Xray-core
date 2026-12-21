@@ -10,7 +10,7 @@ import (
 // decoy222Prefix starts the one dialMode this build knows:
 // "Decoy222.[strict.][<method>.]<drop>.<name>" sends, before a TLS ClientHello, a decoy
 // whose SNI is <name> and that reaches the middlebox but dies before the server; the
-// kernel's retransmission then carries the real ClientHello. Linux and Android, no root;
+// kernel's retransmission then carries the real ClientHello. Linux, Android and Windows, no root;
 // see decoy.Parse for the parts.
 const decoy222Prefix = "Decoy222."
 

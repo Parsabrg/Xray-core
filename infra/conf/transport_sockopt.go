@@ -172,8 +172,8 @@ func (c *SocketConfig) Build() (*internet.SocketConfig, error) {
 	}
 	if spoof {
 		switch {
-		case runtime.GOOS != "linux" && runtime.GOOS != "android":
-			return nil, errors.New(`dialMode "Decoy222" works only on Linux and Android`)
+		case runtime.GOOS != "linux" && runtime.GOOS != "android" && runtime.GOOS != "windows":
+			return nil, errors.New(`dialMode "Decoy222" works only on Linux, Android and Windows`)
 		case tfo > 0 || c.TcpMptcp:
 			return nil, errors.New(`dialMode "Decoy222" can't be combined with tcpFastOpen or tcpMptcp`)
 		case c.DialerProxy != "":
