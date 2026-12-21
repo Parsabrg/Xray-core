@@ -16,11 +16,11 @@ const decoy222Prefix = "Decoy222."
 
 func parseDialMode(dialMode string) (*decoy.Option, error) {
 	if value, ok := strings.CutPrefix(dialMode, decoy222Prefix); ok {
-		if opt, ok := decoy.Parse(value); ok {
+		if opt, ok := decoy.Parse(value); ok && !opt.Embedded() {
 			return opt, nil
 		}
 	}
-	return nil, errors.New(`invalid dialMode, want "Decoy222.[strict.][clienthello|fullhello|hellostart|hostname|hex.]<auto|auto-ipopt|1..255|ipopt|md5>.<domain or hex>": `, dialMode)
+	return nil, errors.New(`invalid dialMode, want "Decoy222.[strict.][transmitfile.][hello|swap|hex|get|post.]<auto|1..255|ipopt|md5>.<domain or hex>": `, dialMode)
 }
 
 // CheckDialMode validates a dialMode when the config is read: at dial time its error

@@ -1,6 +1,7 @@
 package tls
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/tls"
@@ -174,7 +175,50 @@ func (c *UConn) ConnectionState() tls.ConnectionState {
 
 func UClient(c net.Conn, config *tls.Config, fingerprint *utls.ClientHelloID) net.Conn {
 	utlsConn := utls.UClient(c, copyConfig(config), *fingerprint)
+	EmbedDecoy(c, utlsConn)
 	return &UConn{UConn: utlsConn}
+}
+
+// decoyHello is a ClientHello for name in fingerprint id, as a TLS record shorter than
+// below, with name early in it where one of a few shapes allows; nil if none fits.
+func decoyHello(name string, id utls.ClientHelloID, below int) (fits []byte) {
+	for range 24 {
+		u := utls.UClient(nil, &utls.Config{ServerName: name, InsecureSkipVerify: true}, id)
+		if u.BuildHandshakeState() != nil {
+			break
+		}
+		raw := u.HandshakeState.Hello.Raw
+		hello := append([]byte{0x16, 3, 1, byte(len(raw) >> 8), byte(len(raw))}, raw...)
+		if len(hello) < below {
+			fits = hello
+			if bytes.Index(hello, []byte(name)) < 1000 {
+				break
+			}
+		}
+		id.Seed = nil // a new shape for the randomized fingerprints
+	}
+	return fits
+}
+
+// EmbedDecoy gives a Decoy222 conn under c a decoy ClientHello in u's fingerprint.
+func EmbedDecoy(c net.Conn, u *utls.UConn) {
+	id := u.ClientHelloID
+	if id == utls.HelloGolang {
+		return
+	}
+	for {
+		switch d := c.(type) {
+		case interface {
+			SetDecoyHello(func(name string, below int) []byte)
+		}:
+			d.SetDecoyHello(func(name string, below int) []byte { return decoyHello(name, id, below) })
+			return
+		case interface{ RawConn() net.Conn }:
+			c = d.RawConn()
+		default:
+			return
+		}
+	}
 }
 
 func GeneraticUClient(c net.Conn, config *tls.Config) *utls.UConn {

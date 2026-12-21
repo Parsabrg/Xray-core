@@ -191,7 +191,7 @@ func (d *DefaultSystemDialer) Dial(ctx context.Context, src net.Address, dest ne
 	ControllersLock.Lock()
 	controllers := slices.Clone(Controllers)
 	ControllersLock.Unlock()
-	decoyConn, err := decoy.NewConn(conn, opt, controllers)
+	decoyConn, err := decoy.NewConn(ctx, conn, opt, controllers)
 	if err != nil {
 		conn.Close()
 		return nil, err
